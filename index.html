@@ -8,7 +8,7 @@
 <body><div class="app"><header><div class="brand"><small>STORYVERSE</small><strong>Studio</strong></div><span class="beta">BETA · FREE</span></header><main>
 <section id="home" class="screen active"><div class="hero"><div class="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Create stories.<br>Build worlds.<br>Share imagination.</h1><p>Turn a simple idea into a story draft, scene plan and social caption.</p><button class="btn" onclick="show('writer')">✦ Create a story</button></div><div class="section-title">YOUR CREATOR TOOLKIT</div><div class="tools-grid"><div class="tool" onclick="show('writer')"><div class="ico">✦</div><div><b>Story Writer</b><span>Shape an idea into a story</span></div><div class="arrow">›</div></div><div class="tool" onclick="show('scenes')"><div class="ico">🎬</div><div><b>Scene Breakdown</b><span>Split a script into scenes</span></div><div class="arrow">›</div></div><div class="tool" onclick="show('captions')"><div class="ico">✎</div><div><b>Caption Studio</b><span>Prepare posts and hashtags</span></div><div class="arrow">›</div></div><div class="tool" onclick="show('planner')"><div class="ico">▦</div><div><b>Content Planner</b><span>Organise your posting ideas</span></div><div class="arrow">›</div></div></div><div class="section-title">YOUR WORKSPACE</div><div class="card"><h3 id="projectCount">0 saved projects</h3><div class="muted">Your drafts are saved on this device in this browser.</div><button class="btn secondary full" onclick="show('projects')">Open My Projects</button></div></section>
 <section id="writer" class="screen"><h2>Story Writer</h2><p class="sub">Create a draft here, or use the new ChatGPT-assisted workflow for a richer story.</p><label>Story title (optional)</label><input id="storyTitle" placeholder="e.g. The Kingdom Beyond the River"><label>What's your story about?</label><textarea id="storyIdea" placeholder="Describe your character, setting or idea..."></textarea><label>Genre</label><div class="pills" id="genres"><button class="pill selected">Fantasy & Adventure</button><button class="pill">Inspirational</button><button class="pill">Mystery</button><button class="pill">Moral Story</button></div><label>Writing style</label><div class="pills" id="tones"><button class="pill selected">Cinematic</button><button class="pill">Simple</button><button class="pill">Emotional</button></div><button class="btn full" onclick="generateStory()">✦ Generate quick draft</button><div class="upgrade"><strong>NEW · ChatGPT-assisted writing</strong><p>Copy a ready-made instruction, paste it into ChatGPT, then bring the result back here. No API key is needed.</p><div class="button-row"><button class="btn alt" onclick="copyStoryPrompt()">Copy full-story prompt</button><button class="btn alt" onclick="copyScenePrompt()">Copy 8–12 scene prompt</button></div></div><label>Paste your ChatGPT story or scene result here</label><textarea id="aiResult" class="result-area" placeholder="Paste the complete answer from ChatGPT here..."></textarea><button class="btn full" onclick="saveAIResult()">Save pasted result to My Projects</button><div id="storyOutput"></div><p class="note">Quick draft is an offline template. The copied prompts let ChatGPT help write fuller material; this app does not call an AI service automatically.</p></section>
-<section id="scenes" class="screen"><h2>Scene Breakdown</h2><p class="sub">Paste a story or script and organise it into scenes.</p><label>Your story or script</label><textarea id="sceneInput" style="min-height:190px" placeholder="Paste your script here..."></textarea><button class="btn full" onclick="generateScenes()">Break into scenes</button><div id="sceneOutput"></div></section>
+<section id="scenes" class="screen"><h2>Scene Breakdown</h2><p class="sub">Paste a complete story and choose how many scenes you want. Related paragraphs stay together instead of splitting at every sentence.</p><label>Your story or script</label><textarea id="sceneInput" style="min-height:190px" placeholder="Paste your complete story here..."></textarea><label>Number of scenes</label><select id="sceneCount"><option value="5">5 scenes</option><option value="8">8 scenes</option><option value="10" selected>10 scenes</option><option value="12">12 scenes</option><option value="15">15 scenes</option></select><button class="btn full" onclick="generateScenes()">Break into scenes</button><div id="sceneOutput"></div></section>
 <section id="captions" class="screen"><h2>Caption Studio</h2><p class="sub">Prepare a social post to go with your story.</p><label>What is the post about?</label><textarea id="captionTopic" placeholder="Summarise the story or the lesson..."></textarea><button class="btn full" onclick="generateCaption()">Create caption</button><div id="captionOutput"></div></section>
 <section id="planner" class="screen"><h2>Content Planner</h2><p class="sub">Draft a weekly posting plan and keep it with your projects.</p><div class="card muted">Example: Monday — fantasy story<br>Wednesday — life lesson<br>Friday — adventure episode</div><label>Your content plan</label><textarea id="planText" style="min-height:220px" placeholder="Monday — ...&#10;Wednesday — ...&#10;Friday — ..."></textarea><button class="btn full" onclick="saveProject('Content plan',document.getElementById('planText').value,'Weekly plan')">Save content plan</button></section>
 <section id="projects" class="screen"><h2>My Projects</h2><p class="sub">Your saved drafts, stored locally in this browser.</p><div id="projectsList"></div><button class="btn ghost full" onclick="exportProjects()">Export all projects (.json)</button><p class="note">Clearing Chrome site data may remove locally saved projects. Export a backup occasionally.</p></section>
@@ -25,7 +25,75 @@ function copyStoryPrompt(){let d=baseDetails();let p=`Act as a skilled, age-appr
 function copyScenePrompt(){let story=$('aiResult').value.trim()||$('storyOutputtext')?.value?.trim()||$('storyIdea').value.trim();if(!story){toast('First paste or create your story draft.');return}let p=`Turn the following complete story into 8–12 well-developed scenes in the correct story order. Do not stop at 2 or 3 scenes. For every scene provide: Scene number and short title; Visual direction (what viewers see); Narration/dialogue (the exact voiceover or spoken lines); Character actions; Setting; Mood and sound suggestion. Give each scene enough detail to guide a short animated or faceless story video. Keep character names and appearance consistent. Preserve the story's beginning, middle, climax and ending. Keep it suitable for a teen audience.\n\nSTORY:\n${story}`;copyRaw(p,'8–12-scene prompt copied. Paste it into ChatGPT.')}
 function copyRaw(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast(msg)).catch(()=>{fallbackCopy(text,msg)})}else fallbackCopy(text,msg)}function fallbackCopy(text,msg){let t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('Copy unavailable. Please select and copy the prompt manually.')}t.remove()}
 function saveAIResult(){let v=$('aiResult').value.trim();if(!v){toast('Paste the ChatGPT result first.');return}saveProject('AI-assisted draft',v,$('storyTitle').value.trim()||'StoryVerse draft')}
-function generateScenes(){let src=$('sceneInput').value.trim();if(!src){toast('Paste a story first.');return}let parts=src.split(/(?<=[.!?])\s+|\n+/).filter(Boolean),out=parts.reduce((a,p,i)=>{let n=Math.floor(i/2);(a[n]??=[]).push(p);return a},[]).map((a,i)=>`SCENE ${i+1}\nVisual: Show the setting and action described.\nNarration: ${a.join(' ')}\nMood: Cinematic`).join('\n\n');output('sceneOutput',out,'Scene plan')}
+
+/* Scene Breaker v2: paragraph-aware grouping, user-selected scene count,
+   and preservation of existing numbered scene scripts. */
+function generateScenes(){
+  const src=$('sceneInput').value.trim();
+  const target=Number($('sceneCount').value)||10;
+  if(!src){toast('Paste a story first.');return}
+
+  const existing=src.split(/(?=^\s*SCENE\s+\d+\s*[:–-])/gim)
+    .map(x=>x.trim()).filter(x=>/^SCENE\s+\d+/i.test(x));
+  let groups=[];
+
+  if(existing.length>1){
+    groups=existing;
+  }else{
+    let paragraphs=src.split(/\n\s*\n+/)
+      .map(x=>x.trim()).filter(Boolean);
+
+    if(paragraphs.length<2){
+      paragraphs=src.split(/(?<=[.!?])\s+/)
+        .map(x=>x.trim()).filter(Boolean);
+    }
+
+    // Keep paragraphs intact and distribute them as evenly as possible
+    // by word count, while reserving at least one paragraph per remaining scene.
+    const totalWords=paragraphs.reduce((n,p)=>n+p.split(/\s+/).filter(Boolean).length,0);
+    const sceneTotal=Math.min(target,Math.max(1,paragraphs.length));
+    let current=[],currentWords=0,usedWords=0;
+
+    paragraphs.forEach((paragraph,index)=>{
+      const words=paragraph.split(/\s+/).filter(Boolean).length;
+      const scenesLeft=sceneTotal-groups.length;
+      const paragraphsLeft=paragraphs.length-index;
+
+      if(current.length && groups.length<sceneTotal-1){
+        const targetWords=totalWords/sceneTotal;
+        const shouldClose=currentWords>=targetWords &&
+          paragraphsLeft>=scenesLeft;
+        if(shouldClose){
+          groups.push(current.join('\n\n'));
+          current=[];
+          currentWords=0;
+        }
+      }
+      current.push(paragraph);
+      currentWords+=words;
+      usedWords+=words;
+    });
+    if(current.length)groups.push(current.join('\n\n'));
+  }
+
+  const sceneText=groups.map((content,index)=>{
+    const clean=content.replace(/\s+/g,' ').trim();
+    const firstSentence=(clean.match(/^.{1,110}?(?:[.!?](?:\s|$)|$)/)||[clean])[0];
+    let title=firstSentence.replace(/[.!?]+$/,'').trim();
+    if(title.length>65)title=title.slice(0,62).trim()+'…';
+    return `SCENE ${index+1}: ${title || 'Story continues'}
+
+Visual: Show the characters, setting and important actions described in this scene.
+
+Narration and dialogue:
+${content}
+
+Mood: Cinematic`;
+  }).join('\n\n────────────────────\n\n');
+
+  output('sceneOutput',sceneText,'Scene plan');
+  toast(`Created ${groups.length} scenes. Review and save your scene plan.`);
+}
 function generateCaption(){let topic=$('captionTopic').value.trim()||'a story worth remembering';let out=`✨ Every story carries a message.\n\n${topic}\n\nSometimes the smallest moment teaches the biggest lesson. Keep learning, keep growing, and never underestimate the power of a new beginning.\n\nWhat lesson did this story teach you?\n\n#StoryVerse #StoryTime #LifeLessons #FantasyStories #InspirationalStories`;output('captionOutput',out,'Caption')}
 function saveProject(kind,content,title){if(!content.trim()){toast('Nothing to save yet.');return}projects.unshift({id:Date.now(),kind,title:title||kind,content,created:new Date().toLocaleString()});localStorage.setItem('sv_projects',JSON.stringify(projects));updateCount();renderProjects();toast('Saved to My Projects')}
 function updateCount(){$('projectCount').textContent=projects.length+' saved project'+(projects.length===1?'':'s')}
