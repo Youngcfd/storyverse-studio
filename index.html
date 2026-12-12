@@ -158,14 +158,11 @@ Maintain the same character appearance, clothing, age and features throughout th
 Maintain the same character appearance, clothing, age and features throughout the story.`;
 
   const scenePrompts = sceneBlocks.map((scene,index) => {
-    const title = scene.match(/SCENE\s+\d+\s*:\s*(.+)/i);
 
-    return `${title ? title[0] : 'STORY SCENE'}
+    return `${scene}
 
 CHARACTER CONSISTENCY:
 Follow the master character reference sheets below. Do not redesign or change established characters.
-
-${scene}
 
 ANIMATION:
 Use natural movements, expressive facial animation and smooth cinematic transitions.
