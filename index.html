@@ -12,6 +12,10 @@
 <textarea id="aiSceneResult" class="result-area" placeholder="Paste your AI-generated scenes here..." style="min-height:180px"></textarea>
 
 <button class="btn full" onclick="importAIScenes()">Import AI Scenes</button>
+
+<button class="btn full" onclick="generateVisualPrompts()">Generate Visual Prompts</button>
+<div id="visualPromptOutput"></div>
+  
 <div id="sceneOutput"></div></section>
 <section id="captions" class="screen"><h2>Caption Studio</h2><p class="sub">Prepare a social post to go with your story.</p><label>What is the post about?</label><textarea id="captionTopic" placeholder="Summarise the story or the lesson..."></textarea><button class="btn full" onclick="generateCaption()">Create caption</button><div id="captionOutput"></div></section>
 <section id="planner" class="screen"><h2>Content Planner</h2><p class="sub">Draft a weekly posting plan and keep it with your projects.</p><div class="card muted">Example: Monday — fantasy story<br>Wednesday — life lesson<br>Friday — adventure episode</div><label>Your content plan</label><textarea id="planText" style="min-height:220px" placeholder="Monday — ...&#10;Wednesday — ...&#10;Friday — ..."></textarea><button class="btn full" onclick="saveProject('Content plan',document.getElementById('planText').value,'Weekly plan')">Save content plan</button></section>
@@ -102,6 +106,49 @@ const projectTitle=titleMatch?titleMatch[1].trim()+' - Scene Plan':'Imported Sce
 output('sceneOutput',scenes,'Scene plan',projectTitle);
   toast('AI scenes imported successfully. Review and save your scenes.');
    }   
+
+function generateVisualPrompts(){
+  const scenes = $('sceneOutputtext')?.value.trim();
+
+  if(!scenes){
+    toast('Import or create your scenes first.');
+    return;
+  }
+
+  const sceneBlocks = scenes.split(/(?=^\s*#?\s*SCENE\s+\d+\s*:)/gim)
+    .filter(scene => /^\s*#?\s*SCENE\s+\d+\s*:/im.test(scene));
+
+  if(!sceneBlocks.length){
+    toast('No numbered scenes found.');
+    return;
+  }
+
+  const prompts = sceneBlocks.map(scene => {
+    const title = scene.match(/SCENE\s+\d+\s*:\s*(.+)/i);
+    return `${title ? title[0] : 'STORY SCENE'}
+
+Create a detailed cinematic animation shot.
+
+CHARACTER CONSISTENCY:
+Keep every character's appearance, clothing, age and features consistent throughout the story.
+
+VISUAL DETAILS:
+${scene}
+
+ANIMATION:
+Use natural character movements, realistic expressions and smooth transitions.
+
+IMAGE QUALITY:
+High-quality cinematic fantasy animation, detailed environments, atmospheric lighting, professional composition and consistent art style.
+
+IMPORTANT:
+Preserve the original story. Do not introduce unrelated characters or events.`;
+  }).join('\n\n--------------------------------\n\n');
+
+  output('visualPromptOutput',prompts,'Visual prompts','StoryVerse Visual Prompts');
+
+  toast(`Created ${sceneBlocks.length} visual prompts.`);
+}
 
 /* Scene Breaker v2: paragraph-aware grouping, user-selected scene count,
    and preservation of existing numbered scene scripts. */
