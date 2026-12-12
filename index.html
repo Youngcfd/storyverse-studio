@@ -109,6 +109,7 @@ function generateScenes(){
 
   const clean=src
     .replace(/^#{1,6}\s*.+$/gm,'')
+    .replace(/^Genre\s*:\s*.*$/gim,'')
     .replace(/\r/g,'')
     .trim();
 
