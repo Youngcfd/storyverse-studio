@@ -22,7 +22,10 @@ const $=id=>document.getElementById(id);let projects=JSON.parse(localStorage.get
 function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));$(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));if(id==='projects')renderProjects();updateCount();window.scrollTo(0,0)}
 function toast(msg){let t=$('toast');t.textContent=msg;t.style.display='block';setTimeout(()=>t.style.display='none',2500)}
 function bindPills(id,cb){$(id).querySelectorAll('.pill').forEach(b=>b.addEventListener('click',()=>{$(id).querySelectorAll('.pill').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');cb(b.textContent)}))}bindPills('genres',v=>genre=v);bindPills('tones',v=>tone=v);
-function output(id,text,kind){$(id).innerHTML=`<div class="output"><div class="output-head"><span>YOUR DRAFT</span><button class="pill" onclick="copyText('${id}text')">Copy</button></div><textarea id="${id}text"></textarea><button class="btn full" onclick="saveProject('${kind}',document.getElementById('${id}text').value)">Save to My Projects</button></div>`;$(id+'text').value=text}
+function output(id,text,kind,projectTitle=kind){
+  $(id).innerHTML=`<div class="output"><div class="output-head">YOUR DRAFT<button class="pill" onclick="copyText('${id}text')">Copy</button></div><textarea id="${id}text"></textarea><button class="btn full" onclick="saveProject('${kind}',document.getElementById('${id}text').value,decodeURIComponent('${encodeURIComponent(projectTitle)}'))">Save to My Projects</button></div>`;
+  $(id+'text').value=text;
+}
 function generateStory(){let idea=$('storyIdea').value.trim()||'a young traveller who discovers an unexpected secret';let title=$('storyTitle').value.trim()||'The Door Beyond the Ordinary';let text=`${title}\n\nGenre: ${genre}\nStyle: ${tone}\n\nEvery great journey begins with a question. For ${idea}, that question arrived on an ordinary morning, when the world suddenly felt different.\n\nAt first, nobody believed what had happened. The signs were small: a strange message, an unfamiliar visitor, and a path that seemed to appear from nowhere. But curiosity was stronger than fear, and a decision had to be made.\n\nThe journey was not easy. Along the way, unexpected challenges tested courage, patience and trust. Just when giving up seemed sensible, a surprising ally revealed a clue that changed everything.\n\nBy the end, the greatest discovery was not what waited at the destination. It was what the journey had awakened inside the hero: the courage to take the first step.\n\nAnd that was only the beginning.`;output('storyOutput',text,'Story')}
 function baseDetails(){return {title:$('storyTitle').value.trim()||'Choose a compelling title',idea:$('storyIdea').value.trim()||'Develop an original story idea',genre,tone}}
 function copyStoryPrompt(){let d=baseDetails();let p=`Act as a skilled, age-appropriate fantasy storyteller. Write a complete, engaging original story using these details:\nTitle: ${d.title}\nIdea: ${d.idea}\nGenre: ${d.genre}\nStyle: ${d.tone}\n\nWrite approximately 900–1,200 words with a strong opening, clear character motivations, a believable sequence of events, meaningful dialogue, rising tension, a satisfying ending, and a memorable lesson or emotional takeaway. Keep it suitable for a general teen audience. Do not rush the ending. Use clear paragraphs and give the story a polished title. Do not provide a scene breakdown yet.`;copyRaw(p,'Full-story prompt copied. Paste it into ChatGPT.')}
@@ -38,7 +41,9 @@ function importAIScenes(){
     return;
   }
 
-  output('sceneOutput',scenes,'Scene plan');
+  const titleMatch=scenes.match(/SCENE\s*1\s*:\s*(.+)/i);
+const projectTitle=titleMatch?titleMatch[1].trim()+' - Scene Plan':'Imported Scene Plan';
+output('sceneOutput',scenes,'Scene plan',projectTitle);
   toast('AI scenes imported successfully. Review and save your scenes.');
    }   
 
