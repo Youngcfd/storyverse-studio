@@ -118,6 +118,7 @@ output('sceneOutput',scenes,'Scene plan',projectTitle);
   toast('AI scenes imported successfully. Review and save your scenes.');
    }   
 
+
 function generateVisualPrompts(){
   const scenes = $('sceneOutputtext')?.value.trim();
   const characterReferences = $('characterReferenceInput')?.value.trim() || '';
@@ -143,19 +144,18 @@ ${characterReferences}
 ==================================================
 
 GLOBAL CHARACTER CONSISTENCY:
-Use the master character reference sheets above throughout every scene. Keep each character's face, age, clothing, colours and physical features consistent.`
+Maintain the same character appearance, clothing, age and features throughout the story.`
     : `GLOBAL CHARACTER CONSISTENCY:
 Maintain the same character appearance, clothing, age and features throughout the story.`;
 
-  const prompts = sceneBlocks.map(scene => {
+  const scenePrompts = sceneBlocks.map((scene,index) => {
     const title = scene.match(/SCENE\s+\d+\s*:\s*(.+)/i);
 
     return `${title ? title[0] : 'STORY SCENE'}
 
 CHARACTER CONSISTENCY:
-Follow the master character reference sheets at the beginning of this document. Do not redesign or change established characters.
+Follow the master character reference sheets below. Do not redesign or change established characters.
 
-VISUAL DETAILS:
 ${scene}
 
 ANIMATION:
@@ -166,7 +166,7 @@ High-quality cinematic fantasy animation, detailed environments, atmospheric lig
 
 IMPORTANT:
 Preserve the original story and character designs. Do not introduce unrelated characters or events.`;
-  }).join('\n\n--------------------------------\n\n');
+  });
 
   const finalOutput = `${referenceSection}
 
@@ -176,13 +176,41 @@ INDIVIDUAL SCENE PROMPTS
 
 ==================================================
 
-${prompts}`;
+${scenePrompts.map((prompt,index) => `\n${prompt}`).join('\n\n----------------------------------------\n\n')}`;
 
   output('visualPromptOutput',finalOutput,'Visual prompts','StoryVerse Visual Prompts');
 
-  toast(`Created ${sceneBlocks.length} improved visual prompts.`);
-}
+  const escapeHTML = text => String(text)
+    .replace(/&/g,'&amp;')
+    .replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;')
+    .replace(/'/g,'&#39;');
 
+  const individualSection = `
+    <div class="card">
+      <h3>INDIVIDUAL SCENE PROMPTS</h3>
+      <p class="sub">Copy each scene separately. Every prompt includes the character reference guide.</p>
+      ${scenePrompts.map((prompt,index) => `
+        <div class="card muted">
+          <h3>Scene ${index+1}</h3>
+          <textarea
+            id="individualScenePrompt${index}"
+            class="result-area"
+            style="min-height:220px"
+          >${escapeHTML(`${referenceSection}\n\n${prompt}`)}</textarea>
+          <button class="btn full" onclick="copyText('individualScenePrompt${index}')">
+            Copy Scene ${index+1}
+          </button>
+        </div>
+      `).join('')}
+    </div>
+  `;
+
+  $('visualPromptOutput').insertAdjacentHTML('beforeend',individualSection);
+
+  toast(`Created ${sceneBlocks.length} individual scene prompts.`);
+}
 
 function generateCharacterConsistency(){
   const scenes = $('sceneOutputtext')?.value.trim();
