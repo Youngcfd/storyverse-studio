@@ -94,6 +94,152 @@ Mood: Cinematic`;
   output('sceneOutput',sceneText,'Scene plan');
   toast(`Created ${groups.length} scenes. Review and save your scene plan.`);
 }
+   
+function generateScenes(){
+  const src=$('sceneInput').value.trim();
+  const target=Number($('sceneCount').value)||10;
+
+  if(!src){
+    toast('Paste a story first.');
+    return;
+  }
+
+  const heading=src.match(/^#{1,6}\s*(.+)$/m);
+  const storyTitle=heading?heading[1].trim():'Untitled Story';
+
+  const clean=src
+    .replace(/^#{1,6}\s*.+$/gm,'')
+    .replace(/\r/g,'')
+    .trim();
+
+  let parts=clean.split(/(?=^\s*SCENE\s+\d+\s*[:—-])/gim)
+    .map(x=>x.trim())
+    .filter(Boolean);
+
+  if(parts.length<=1){
+    parts=clean.split(/\n\s*\n/)
+      .map(x=>x.trim())
+      .filter(Boolean);
+  }
+
+  if(parts.length<2){
+    parts=clean.split(/(?<=[.!?])\s+/)
+      .map(x=>x.trim())
+      .filter(Boolean);
+  }
+
+  if(!parts.length){
+    toast('No story content found.');
+    return;
+  }
+
+  const total=Math.min(target,parts.length);
+  const groups=[];
+
+  for(let i=0;i<total;i++){
+    const start=Math.floor(i*parts.length/total);
+    const end=Math.floor((i+1)*parts.length/total);
+    groups.push(parts.slice(start,end).join(' '));
+  }
+
+  const settingRules=[
+    [/forest|woods|trees|jungle/i,'A mysterious forest'],
+    [/castle|palace|kingdom|throne/i,'A grand royal kingdom'],
+    [/mountain|cliff|peak/i,'A dramatic mountain landscape'],
+    [/village|town|market/i,'A lively village'],
+    [/river|lake|ocean|sea/i,'A beautiful waterside location'],
+    [/cave|tunnel|underground/i,'A mysterious underground location'],
+    [/city|street|building/i,'A detailed city environment'],
+    [/sky|star|moon|cloud/i,'A magical sky environment']
+  ];
+
+  const actionRules=[
+    [/discover|find|uncover/i,'A moment of important discovery'],
+    [/run|escape|flee|chase/i,'A scene of urgent movement'],
+    [/fight|battle|attack|defend/i,'A dramatic confrontation'],
+    [/walk|travel|journey|enter/i,'A journey through the environment'],
+    [/speak|whisper|ask|reply/i,'An emotional conversation'],
+    [/fear|afraid|worried/i,'A moment of tension'],
+    [/smile|laugh|joy|happy/i,'A joyful moment'],
+    [/magic|glow|spark|light/i,'A magical visual event']
+  ];
+
+  const sceneText=groups.map((content,index)=>{
+    const plain=content
+      .replace(/^SCENE\s+\d+\s*[:—-]\s*/i,'')
+      .replace(/\s+/g,' ')
+      .trim();
+
+    let title=(plain.match(/^.{1,90}?[.!?](?=\s|$)/)||[plain])[0]
+      .replace(/[.!?]+$/,'')
+      .replace(/^["“']|["”']$/g,'')
+      .trim();
+
+    if(title.length>55) title=title.slice(0,52).trim()+'...';
+    if(!title) title='Story Development';
+
+    const setting=settingRules.find(r=>r[0].test(plain));
+    const action=actionRules.find(r=>r[0].test(plain));
+
+    const dialogue=[];
+    const speakerPattern=/^([A-Z][A-Za-z ]{1,25}):\s*(.+)$/gm;
+    let match;
+
+    while((match=speakerPattern.exec(content))!==null){
+      dialogue.push(match[1]+': '+match[2].trim());
+    }
+
+    const quoted=plain.match(/[“"][^”"]+[”"]/g)||[];
+    quoted.forEach(q=>dialogue.push(q));
+
+    const uniqueDialogue=[...new Set(dialogue)];
+
+    const narration=plain
+      .replace(/[“"][^”"]+[”"]/g,'')
+      .replace(/^[A-Z][A-Za-z ]{1,25}:\s*.+$/gm,'')
+      .replace(/\s+/g,' ')
+      .trim()||'No separate narration identified.';
+
+    const characters=[...new Set(
+      uniqueDialogue
+        .map(d=>(d.match(/^([A-Z][A-Za-z ]{1,25}):/)||[])[1])
+        .filter(Boolean)
+    )];
+
+    const visual=[
+      setting?setting[1]:'The environment described in the story',
+      action?action[1]:'Show the main event in this story moment',
+      characters.length?'Featuring '+characters.join(' and '):'Featuring the story characters',
+      'Use cinematic framing, expressive faces and clear character positioning.'
+    ].join('. ');
+
+    let mood='Cinematic';
+    if(/fear|dark|danger|threat|battle/i.test(plain)) mood='Tense and dramatic';
+    else if(/happy|joy|smile|celebrate/i.test(plain)) mood='Hopeful and uplifting';
+    else if(/sad|cry|loss|goodbye/i.test(plain)) mood='Emotional';
+    else if(/magic|mystery|secret|strange/i.test(plain)) mood='Mysterious and magical';
+
+    return `SCENE ${index+1}: ${title}
+
+Setting and visual direction:
+${visual}
+
+Character continuity:
+Keep recurring characters' clothing, appearance and features consistent between scenes.
+
+Narration:
+${narration}
+
+Dialogue:
+${uniqueDialogue.length?uniqueDialogue.join('\n'):'No clearly separated dialogue detected.'}
+
+Mood: ${mood}`;
+  }).join('\n\n────────────────────\n\n');
+
+  output('sceneOutput',sceneText,'Scene plan');
+  toast(`Created ${groups.length} scenes for ${storyTitle}. Review your scene plan.`);
+}
+
 function generateCaption(){let topic=$('captionTopic').value.trim()||'a story worth remembering';let out=`✨ Every story carries a message.\n\n${topic}\n\nSometimes the smallest moment teaches the biggest lesson. Keep learning, keep growing, and never underestimate the power of a new beginning.\n\nWhat lesson did this story teach you?\n\n#StoryVerse #StoryTime #LifeLessons #FantasyStories #InspirationalStories`;output('captionOutput',out,'Caption')}
 function saveProject(kind,content,title){if(!content.trim()){toast('Nothing to save yet.');return}projects.unshift({id:Date.now(),kind,title:title||kind,content,created:new Date().toLocaleString()});localStorage.setItem('sv_projects',JSON.stringify(projects));updateCount();renderProjects();toast('Saved to My Projects')}
 function updateCount(){$('projectCount').textContent=projects.length+' saved project'+(projects.length===1?'':'s')}
