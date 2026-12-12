@@ -16,6 +16,10 @@
 <button class="btn full" onclick="generateVisualPrompts()">Generate Visual Prompts</button>
 <div id="visualPromptOutput"></div>
   
+<button class="btn full" onclick="generateCharacterConsistency()">Generate Character References</button>
+<div id="characterPromptOutput"></div>
+
+  
 <div id="sceneOutput"></div></section>
 <section id="captions" class="screen"><h2>Caption Studio</h2><p class="sub">Prepare a social post to go with your story.</p><label>What is the post about?</label><textarea id="captionTopic" placeholder="Summarise the story or the lesson..."></textarea><button class="btn full" onclick="generateCaption()">Create caption</button><div id="captionOutput"></div></section>
 <section id="planner" class="screen"><h2>Content Planner</h2><p class="sub">Draft a weekly posting plan and keep it with your projects.</p><div class="card muted">Example: Monday — fantasy story<br>Wednesday — life lesson<br>Friday — adventure episode</div><label>Your content plan</label><textarea id="planText" style="min-height:220px" placeholder="Monday — ...&#10;Wednesday — ...&#10;Friday — ..."></textarea><button class="btn full" onclick="saveProject('Content plan',document.getElementById('planText').value,'Weekly plan')">Save content plan</button></section>
@@ -148,6 +152,57 @@ Preserve the original story. Do not introduce unrelated characters or events.`;
   output('visualPromptOutput',prompts,'Visual prompts','StoryVerse Visual Prompts');
 
   toast(`Created ${sceneBlocks.length} visual prompts.`);
+}
+
+function generateCharacterConsistency(){
+  const scenes = $('sceneOutputtext')?.value.trim();
+
+  if(!scenes){
+    toast('Import your story scenes first.');
+    return;
+  }
+
+  const prompt = `Act as a professional character designer and animation continuity director.
+
+Study the complete story scenes below and identify every important character.
+
+For each character, create a detailed CHARACTER REFERENCE SHEET containing:
+
+1. Character name
+2. Age, if stated in the story
+3. Gender, if established in the story
+4. Skin, fur or body colour
+5. Face and facial features
+6. Hairstyle, fur or other distinctive features
+7. Clothing and accessories
+8. Body type and general appearance
+9. Personality
+10. Role in the story
+
+CHARACTER CONSISTENCY RULES:
+
+- Preserve details already established in the story.
+- Never randomly change a character's appearance.
+- Keep clothing, colours and distinctive features consistent.
+- Do not invent important physical details that contradict the story.
+- Mark unknown details as NOT SPECIFIED.
+- Give each character a reusable AI image-generation reference prompt.
+- Make the descriptions suitable for cinematic fantasy animation.
+
+After creating the character sheets, provide a GLOBAL CHARACTER CONSISTENCY GUIDE that can be reused across every scene.
+
+COMPLETE STORY SCENES:
+
+${scenes}`;
+
+  output(
+    'characterPromptOutput',
+    prompt,
+    'Character consistency',
+    'StoryVerse Character References'
+  );
+
+  toast('Character consistency prompt created.');
 }
 
 /* Scene Breaker v2: paragraph-aware grouping, user-selected scene count,
