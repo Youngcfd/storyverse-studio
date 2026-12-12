@@ -18,7 +18,14 @@
   
 <button class="btn full" onclick="generateCharacterConsistency()">Generate Character References</button>
 <div id="characterPromptOutput"></div>
+<h3>PASTE COMPLETED CHARACTER REFERENCES</h3>
 
+<textarea
+  id="characterReferenceInput"
+  class="result-area"
+  placeholder="Paste your completed character reference sheets here..."
+  style="min-height:180px"
+></textarea>
   
 <div id="sceneOutput"></div></section>
 <section id="captions" class="screen"><h2>Caption Studio</h2><p class="sub">Prepare a social post to go with your story.</p><label>What is the post about?</label><textarea id="captionTopic" placeholder="Summarise the story or the lesson..."></textarea><button class="btn full" onclick="generateCaption()">Create caption</button><div id="captionOutput"></div></section>
