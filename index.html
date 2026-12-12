@@ -29,7 +29,63 @@ function output(id,text,kind,projectTitle=kind){
 function generateStory(){let idea=$('storyIdea').value.trim()||'a young traveller who discovers an unexpected secret';let title=$('storyTitle').value.trim()||'The Door Beyond the Ordinary';let text=`${title}\n\nGenre: ${genre}\nStyle: ${tone}\n\nEvery great journey begins with a question. For ${idea}, that question arrived on an ordinary morning, when the world suddenly felt different.\n\nAt first, nobody believed what had happened. The signs were small: a strange message, an unfamiliar visitor, and a path that seemed to appear from nowhere. But curiosity was stronger than fear, and a decision had to be made.\n\nThe journey was not easy. Along the way, unexpected challenges tested courage, patience and trust. Just when giving up seemed sensible, a surprising ally revealed a clue that changed everything.\n\nBy the end, the greatest discovery was not what waited at the destination. It was what the journey had awakened inside the hero: the courage to take the first step.\n\nAnd that was only the beginning.`;output('storyOutput',text,'Story')}
 function baseDetails(){return {title:$('storyTitle').value.trim()||'Choose a compelling title',idea:$('storyIdea').value.trim()||'Develop an original story idea',genre,tone}}
 function copyStoryPrompt(){let d=baseDetails();let p=`Act as a skilled, age-appropriate fantasy storyteller. Write a complete, engaging original story using these details:\nTitle: ${d.title}\nIdea: ${d.idea}\nGenre: ${d.genre}\nStyle: ${d.tone}\n\nWrite approximately 900–1,200 words with a strong opening, clear character motivations, a believable sequence of events, meaningful dialogue, rising tension, a satisfying ending, and a memorable lesson or emotional takeaway. Keep it suitable for a general teen audience. Do not rush the ending. Use clear paragraphs and give the story a polished title. Do not provide a scene breakdown yet.`;copyRaw(p,'Full-story prompt copied. Paste it into ChatGPT.')}
-function copyScenePrompt(){let story=$('aiResult').value.trim()||$('storyOutputtext')?.value?.trim()||$('storyIdea').value.trim();if(!story){toast('First paste or create your story draft.');return}let p=`Turn the following complete story into 8–12 well-developed scenes in the correct story order. Do not stop at 2 or 3 scenes. For every scene provide: Scene number and short title; Visual direction (what viewers see); Narration/dialogue (the exact voiceover or spoken lines); Character actions; Setting; Mood and sound suggestion. Give each scene enough detail to guide a short animated or faceless story video. Keep character names and appearance consistent. Preserve the story's beginning, middle, climax and ending. Keep it suitable for a teen audience.\n\nSTORY:\n${story}`;copyRaw(p,'8–12-scene prompt copied. Paste it into ChatGPT.')}
+
+function copyScenePrompt(){
+  let story = $('aiResult').value.trim() || $('storyOutputtext')?.value.trim() || $('storyIdea').value.trim();
+
+  if(!story){
+    toast('First paste or create your story draft.');
+    return;
+  }
+
+  const target = Number($('sceneCount').value) || 10;
+
+  let p = `Act as a professional animation director and cinematic storyboard writer.
+
+Transform the complete story below into EXACTLY ${target} detailed, production-ready scenes.
+
+IMPORTANT RULES:
+1. Preserve the original storyline, characters, events and ending.
+2. Arrange all scenes in the correct chronological order.
+3. Do not skip important events or invent unrelated events.
+4. Maintain consistent character names, clothing and physical appearances.
+5. Give every scene a meaningful and unique title.
+6. Write detailed visual descriptions suitable for AI image and video generation.
+7. Separate narration from spoken dialogue.
+8. Include character actions, facial expressions, setting, lighting and camera direction.
+9. Include mood and suitable sound effects for every scene.
+10. Make every scene detailed enough for actual video production.
+11. Keep the content suitable for a teen audience.
+
+USE THIS EXACT FORMAT FOR EVERY SCENE:
+
+SCENE 1: [Meaningful Scene Title]
+
+Visual: Describe the environment, characters, lighting, camera view and important visual details.
+
+Setting: Describe where the scene takes place.
+
+Character Actions: Describe what each character does.
+
+Narration: Write the voice-over narration for this scene.
+
+Dialogue: Write the exact spoken words. Include the speaker's name.
+
+Mood: Describe the emotional atmosphere.
+
+Sound: Suggest suitable background music and sound effects.
+
+Repeat this structure for all ${target} scenes.
+
+IMPORTANT: Return exactly ${target} scenes. Do not add an introduction, conclusion or summary outside the scenes.
+
+COMPLETE STORY:
+
+${story}`;
+
+  copyRaw(p,'Production-ready scene prompt copied. Paste it into ChatGPT.');
+}
+
 function copyRaw(text,msg){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast(msg)).catch(()=>{fallbackCopy(text,msg)})}else fallbackCopy(text,msg)}function fallbackCopy(text,msg){let t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast(msg)}catch(e){toast('Copy unavailable. Please select and copy the prompt manually.')}t.remove()}
 function saveAIResult(){let v=$('aiResult').value.trim();if(!v){toast('Paste the ChatGPT result first.');return}saveProject('AI-assisted draft',v,$('storyTitle').value.trim()||'StoryVerse draft')}
 
