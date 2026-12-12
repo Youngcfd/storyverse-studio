@@ -120,7 +120,7 @@ output('sceneOutput',scenes,'Scene plan',projectTitle);
 
 function generateVisualPrompts(){
   const scenes = $('sceneOutputtext')?.value.trim();
-
+const characterReferences = $('characterReferenceInput')?.value.trim() || '';
   if(!scenes){
     toast('Import or create your scenes first.');
     return;
@@ -142,6 +142,9 @@ Create a detailed cinematic animation shot.
 
 CHARACTER CONSISTENCY:
 Keep every character's appearance, clothing, age and features consistent throughout the story.
+
+CHARACTER REFERENCE SHEETS:
+${characterReferences || 'Maintain consistent character appearances throughout the story.'}
 
 VISUAL DETAILS:
 ${scene}
