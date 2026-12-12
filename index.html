@@ -120,7 +120,8 @@ output('sceneOutput',scenes,'Scene plan',projectTitle);
 
 function generateVisualPrompts(){
   const scenes = $('sceneOutputtext')?.value.trim();
-const characterReferences = $('characterReferenceInput')?.value.trim() || '';
+  const characterReferences = $('characterReferenceInput')?.value.trim() || '';
+
   if(!scenes){
     toast('Import or create your scenes first.');
     return;
@@ -134,35 +135,54 @@ const characterReferences = $('characterReferenceInput')?.value.trim() || '';
     return;
   }
 
+  const referenceSection = characterReferences
+    ? `CHARACTER REFERENCE SHEETS — MASTER GUIDE
+
+${characterReferences}
+
+==================================================
+
+GLOBAL CHARACTER CONSISTENCY:
+Use the master character reference sheets above throughout every scene. Keep each character's face, age, clothing, colours and physical features consistent.`
+    : `GLOBAL CHARACTER CONSISTENCY:
+Maintain the same character appearance, clothing, age and features throughout the story.`;
+
   const prompts = sceneBlocks.map(scene => {
     const title = scene.match(/SCENE\s+\d+\s*:\s*(.+)/i);
+
     return `${title ? title[0] : 'STORY SCENE'}
 
-Create a detailed cinematic animation shot.
-
 CHARACTER CONSISTENCY:
-Keep every character's appearance, clothing, age and features consistent throughout the story.
-
-CHARACTER REFERENCE SHEETS:
-${characterReferences || 'Maintain consistent character appearances throughout the story.'}
+Follow the master character reference sheets at the beginning of this document. Do not redesign or change established characters.
 
 VISUAL DETAILS:
 ${scene}
 
 ANIMATION:
-Use natural character movements, realistic expressions and smooth transitions.
+Use natural movements, expressive facial animation and smooth cinematic transitions.
 
 IMAGE QUALITY:
-High-quality cinematic fantasy animation, detailed environments, atmospheric lighting, professional composition and consistent art style.
+High-quality cinematic fantasy animation, detailed environments, atmospheric lighting and professional composition.
 
 IMPORTANT:
-Preserve the original story. Do not introduce unrelated characters or events.`;
+Preserve the original story and character designs. Do not introduce unrelated characters or events.`;
   }).join('\n\n--------------------------------\n\n');
 
-  output('visualPromptOutput',prompts,'Visual prompts','StoryVerse Visual Prompts');
+  const finalOutput = `${referenceSection}
 
-  toast(`Created ${sceneBlocks.length} visual prompts.`);
+==================================================
+
+INDIVIDUAL SCENE PROMPTS
+
+==================================================
+
+${prompts}`;
+
+  output('visualPromptOutput',finalOutput,'Visual prompts','StoryVerse Visual Prompts');
+
+  toast(`Created ${sceneBlocks.length} improved visual prompts.`);
 }
+
 
 function generateCharacterConsistency(){
   const scenes = $('sceneOutputtext')?.value.trim();
