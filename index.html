@@ -118,7 +118,6 @@ output('sceneOutput',scenes,'Scene plan',projectTitle);
   toast('AI scenes imported successfully. Review and save your scenes.');
    }   
 
-
 function generateVisualPrompts(){
   const scenes = $('sceneOutputtext')?.value.trim();
   const characterReferences = $('characterReferenceInput')?.value.trim() || '';
@@ -128,8 +127,18 @@ function generateVisualPrompts(){
     return;
   }
 
-  const sceneBlocks = scenes.split(/(?=^\s*#?\s*SCENE\s+\d+\s*:)/gim)
-    .filter(scene => /^\s*#?\s*SCENE\s+\d+\s*:/im.test(scene));
+  const headingMatches = [...scenes.matchAll(/^[ \t]*SCENE\s+\d+\s*:\s*[^\r\n]*/gim)];
+
+const sceneBlocks = headingMatches.map((match, index) => {
+  const start = match.index;
+  const end = index + 1 < headingMatches.length
+    ? headingMatches[index + 1].index
+    : scenes.length;
+
+  return scenes.slice(start, end)
+    .replace(/^\s*---\s*$/gm, '')
+    .trim();
+});
 
   if(!sceneBlocks.length){
     toast('No numbered scenes found.');
